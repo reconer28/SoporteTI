@@ -1,4 +1,5 @@
 <?php
+
 return [
     'required' => 'El campo :attribute es obligatorio.',
     'email' => 'El campo :attribute debe ser un correo válido.',
@@ -8,5 +9,14 @@ return [
     'string' => 'El campo :attribute debe ser texto.',
     'min' => ['string' => 'El campo :attribute debe tener al menos :min caracteres.'],
     'max' => ['string' => 'El campo :attribute no debe superar :max caracteres.'],
-    'attributes' => ['name'=>'nombre', 'email'=>'correo', 'password'=>'contraseña', 'title'=>'título', 'description'=>'descripción', 'category'=>'categoría', 'priority'=>'prioridad', 'status'=>'estado'],
+    'attributes' => [
+        'name' => 'nombre',
+        'email' => 'correo',
+        'password' => 'contraseña',
+        'title' => 'título',
+        'description' => 'descripción',
+        'category' => 'categoría',
+        'priority' => 'prioridad',
+        'status' => 'estado',
+    ],
 ];

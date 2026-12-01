@@ -1,10 +1,16 @@
 @extends('layouts.app')
+@section('title', 'Mis solicitudes')
 @section('content')
-<h1>Mis solicitudes</h1><a class="button" href="{{ route('tickets.create') }}">Nueva solicitud</a>
-<div class="table-wrap"><table><thead><tr><th>Título</th><th>Categoría</th><th>Prioridad</th><th>Estado</th><th>Acciones</th></tr></thead><tbody>
-@forelse($tickets as $ticket)<tr><td>{{ $ticket->title }}</td><td>{{ $ticket->category }}</td><td>{{ $ticket->priority }}</td><td>{{ $ticket->status }}</td>
-<td><a href="{{ route('tickets.show', $ticket) }}">Ver</a> · <a href="{{ route('tickets.edit', $ticket) }}">Editar</a></td></tr>
-@empty<tr><td colspan="5">Todavía no tienes solicitudes.</td></tr>@endforelse
-</tbody></table></div>{{ $tickets->links('pagination') }}
+    <div class="encabezado-pagina">
+        <div>
+            <span class="etiqueta-seccion">MI ESPACIO</span>
+            <h1>Mis solicitudes</h1>
+            <p class="text-secondary mb-0">Registra un problema y consulta el avance de su atención.</p>
+        </div>
+        <button class="btn btn-primary" type="button" id="nuevaSolicitud">
+            <i class="bi bi-plus-lg me-2" aria-hidden="true"></i>
+            Nueva solicitud
+        </button>
+    </div>
+    @include('tickets._table', ['administracion' => false])
 @endsection
-

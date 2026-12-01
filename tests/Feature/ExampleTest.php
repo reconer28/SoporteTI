@@ -2,18 +2,17 @@
 
 namespace Tests\Feature;
 
-// use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
 class ExampleTest extends TestCase
 {
     /**
-     * A basic test example.
+     * Comprobación inicial del proyecto.
      */
-    public function test_the_application_returns_a_successful_response(): void
+    public function test_inicio_responde_correctamente(): void
     {
-        $response = $this->get('/');
+        $respuesta = $this->get('/');
 
-        $response->assertStatus(200);
+        $respuesta->assertStatus(200);
     }
 }

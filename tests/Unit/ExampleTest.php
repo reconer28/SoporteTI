@@ -7,9 +7,9 @@ use PHPUnit\Framework\TestCase;
 class ExampleTest extends TestCase
 {
     /**
-     * A basic test example.
+     * Comprobación inicial del proyecto.
      */
-    public function test_that_true_is_true(): void
+    public function test_comprobacion_basica(): void
     {
         $this->assertTrue(true);
     }

@@ -1,29 +1,93 @@
 <?php
+
 namespace App\Http\Controllers;
+
 use App\Models\SupportTicket;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
+
 class AdminTicketController extends Controller
 {
-    public function index(Request $request)
+    public function index(Request $peticion)
     {
-        $data = $request->validate(['status' => ['nullable', Rule::in(SupportTicket::STATUSES)]]);
-        $status = $data['status'] ?? null;
-        $tickets = SupportTicket::with('user')->when($status, fn ($query) => $query->where('status', $status))
-            ->latest()->paginate(10)->withQueryString();
-        // Los contadores muestran el total general, aunque haya un filtro activo.
-        $counts = SupportTicket::selectRaw('status, count(*) as total')->groupBy('status')->pluck('total', 'status');
-        return view('admin.tickets', compact('tickets', 'counts', 'status'));
+        $estado = $this->validarFiltro($peticion);
+        $solicitudes = $this->consultarSolicitudes($estado);
+        $totales = $this->contarEstados();
+
+        if ($peticion->expectsJson()) {
+            return response()->json(['data' => $solicitudes, 'counts' => $totales]);
+        }
+
+        return view('admin.tickets', compact('solicitudes', 'totales', 'estado'));
     }
-    public function show(SupportTicket $ticket)
+
+    public function datos(Request $peticion)
     {
-        $ticket->load('user');
-        return view('admin.show', compact('ticket'));
+        $estado = $this->validarFiltro($peticion);
+
+        return response()->json([
+            'data' => $this->consultarSolicitudes($estado),
+            'counts' => $this->contarEstados(),
+        ]);
     }
-    public function updateStatus(Request $request, SupportTicket $ticket)
+
+    public function show(Request $peticion, SupportTicket $solicitud)
     {
-        $data = $request->validate(['status' => ['required', Rule::in(SupportTicket::STATUSES)]]);
-        $ticket->update($data);
-        return back()->with('success', 'Estado actualizado.');
+        $solicitud->load('user:id,name,email');
+
+        if ($peticion->expectsJson()) {
+            return response()->json(['ticket' => $solicitud]);
+        }
+
+        return view('admin.show', compact('solicitud'));
+    }
+
+    public function actualizarEstado(Request $peticion, SupportTicket $solicitud)
+    {
+        $datos = $peticion->validate([
+            'status' => ['required', Rule::in(SupportTicket::STATUSES)],
+        ]);
+        $solicitud->update($datos);
+
+        if ($peticion->expectsJson()) {
+            return response()->json([
+                'message' => 'Estado actualizado correctamente.',
+                'ticket' => $solicitud,
+            ]);
+        }
+
+        return back()->with('success', 'Estado actualizado correctamente.');
+    }
+
+    private function validarFiltro(Request $peticion): ?string
+    {
+        $datos = $peticion->validate([
+            'status' => ['nullable', Rule::in(SupportTicket::STATUSES)],
+        ]);
+
+        return $datos['status'] ?? null;
+    }
+
+    private function consultarSolicitudes(?string $estado)
+    {
+        return SupportTicket::with('user:id,name,email')
+            ->when($estado, fn ($consulta) => $consulta->where('status', $estado))
+            ->latest()
+            ->get();
+    }
+
+    private function contarEstados(): array
+    {
+        // Los contadores muestran todos los casos, aunque la tabla esté filtrada.
+        $cantidades = SupportTicket::selectRaw('status, count(*) as total')
+            ->groupBy('status')
+            ->pluck('total', 'status');
+        $totales = [];
+
+        foreach (SupportTicket::STATUSES as $estado) {
+            $totales[$estado] = (int) ($cantidades[$estado] ?? 0);
+        }
+
+        return $totales;
     }
 }

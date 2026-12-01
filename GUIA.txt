@@ -1,211 +1,24 @@
-SOPORTETI — PRÁCTICA FINAL DE LARAVEL
-Fecha de verificación: 1 de diciembre de 2026
+﻿SOPORTETI — GUÍA BREVE
 
-1. PRIMERA REVISIÓN DEL PDF: REQUISITOS FUNCIONALES
+1. Inicia Apache y MySQL en Laragon.
+2. Abre http://soporteTI.test. No hace falta ejecutar artisan serve.
+3. Ingresa con las cuentas de demostración existentes; sus contraseñas no se han cambiado.
+4. En Mis solicitudes, utiliza Nueva solicitud y los botones de detalle, editar y eliminar.
+5. Las altas quedan pendientes. El propietario no modifica el estado.
+6. El administrador utiliza Administración para consultar todas las solicitudes y sus propietarios, filtrar y cambiar estados.
+7. La tabla permite buscar, ordenar y cambiar de página. Los contadores son generales, incluso con un filtro activo.
+8. El panel se actualiza cada cinco segundos sin cerrar los formularios abiertos.
 
-Se revisaron las tres páginas de «practica final.pdf».
-El ejercicio consiste en un sistema de solicitudes de soporte técnico para una
-institución educativa. Estudiantes y docentes utilizan el mismo rol «user»;
-el PDF no exige un rol diferente para cada uno.
+La base única es soporte_tecnico. Se conservaron los datos previos y se agregaron datos completamente ficticios: un administrador, seis usuarios normales y 30 solicitudes.
+El usuario normal original tiene 12 solicitudes para mostrar la paginación. Las cinco cuentas ficticias añadidas comparten su contraseña de demostración inicial.
+El seeder conserva un manifiesto privado para no sobrescribir solicitudes ya cargadas. Respaldar siempre antes de cargar datos. No ejecutar comandos que reconstruyan tablas.
 
-Autenticación: registro, ingreso, cierre de sesión y validación de credenciales.
-CRUD: crear, listar, consultar, editar y eliminar solicitudes propias.
-Campos: título, descripción, categoría, prioridad y estado.
-Categorías utilizadas: hardware, software, red y otros.
-Prioridades: baja, media y alta.
-Estados: pendiente, en proceso y resuelto.
-Administrador: consultar todas las solicitudes y los datos del solicitante,
-cambiar el estado, filtrar y consultar contadores por estado.
-Permisos: visitantes sin acceso privado, usuarios sin acceso administrativo
-y comprobación de propiedad aun cuando alguien cambie la URL.
+PARA SUSTENTAR
+La ruta identifica el controlador. El controlador valida, consulta modelos Eloquent y devuelve Blade o JSON. Blade construye la vista; jQuery envía los formularios y muestra los resultados en modales.
+User se relaciona con muchas solicitudes y SupportTicket pertenece a un usuario mediante user_id. El servidor comprueba propietario y rol antes de actuar.
+El registro no acepta role y las solicitudes no aceptan otro propietario. Las contraseñas se almacenan como hash; los formularios usan CSRF y las salidas se escapan.
+DataTables administra la paginación en el navegador. El refresco administrativo consulta un endpoint protegido y conserva búsqueda, orden y página cuando es posible.
 
-Decisiones para resolver lo que el PDF deja abierto:
-- El usuario puede seleccionar el estado en su propio CRUD, porque el PDF lo
-  incluye entre los campos y no reserva esa edición al administrador.
-- El administrador consulta los casos generales y cambia su estado desde su
-  panel. No se añade gestión de usuarios, asignación de técnicos ni reportes.
-- El PDF no fija una versión de Laravel ni exige un motor concreto de base de
-  datos. Se usa MySQL de Laragon por indicación del estudiante.
-
-2. SEGUNDA REVISIÓN DEL PDF: REQUISITOS TÉCNICOS
-
-Rutas: routes/web.php contiene rutas públicas, privadas y administrativas.
-Controladores:
-  AuthController: registro, ingreso y salida.
-  TicketController: CRUD y comprobación de propiedad.
-  AdminTicketController: listado general, detalle, filtro y cambio de estado.
-Modelos: User y SupportTicket, con relaciones hasMany y belongsTo.
-Vistas: resources/views contiene las interfaces Blade en español.
-Migraciones: crean la estructura y agregan role a users.
-Middleware: auth protege las rutas privadas; admin verifica el rol.
-Validaciones: se comprueban campos requeridos, tamaños y valores permitidos.
-Eloquent: se usa para las consultas y operaciones de base de datos.
-Autenticación: herramientas nativas de Laravel, opción permitida por el PDF.
-
-Base de datos principal: soporte_tecnico.
-users: estructura predeterminada de Laravel más role, cuyo valor inicial es user.
-support_tickets: id, user_id, title, description, category, priority, status,
-created_at y updated_at.
-user_id es clave foránea a users.id. Si se elimina el usuario, sus solicitudes
-se eliminan por la restricción de la base de datos.
-Laravel también conserva sus tablas predeterminadas de infraestructura.
-
-Seguridad que debes poder explicar:
-- No se admite role desde el registro; el valor inicial procede de la BD.
-- El propietario se asigna con user()->tickets()->create(...).
-- No se acepta user_id enviado desde los formularios de solicitudes.
-- Antes de consultar, editar o eliminar, se compara user_id con el usuario actual.
-- Cada formulario que modifica datos contiene @csrf.
-- PUT, PATCH y DELETE se representan con @method en los formularios Blade.
-- Las contraseñas se guardan como hash, no como texto.
-- Blade muestra los textos con {{ }}, que escapa contenido HTML.
-- El ingreso regenera la sesión; la salida la invalida y renueva el token CSRF.
-
-3. TERCERA REVISIÓN DEL PDF: RÚBRICA Y ENTREGABLES
-
-Criterio                                  Puntos  Dónde comprobarlo
-Autenticación y registro                       3   AuthController y vistas auth
-Implementación del patrón MVC                 4   Modelos, vistas, controladores
-CRUD completo de solicitudes                  4   TicketController y vistas tickets
-Protección de rutas y permisos                4   auth, admin y checkOwner
-Validaciones y relaciones de base de datos     3   validate, modelos y migraciones
-Interfaz y funcionamiento general              2   Blade, estilos y recorrido manual
-TOTAL                                        20
-
-Esta relación permite verificar cobertura; no asegura una calificación.
-Entregables contemplados: proyecto, estructura de base de datos, código MVC,
-credenciales de usuario y administrador, y recorrido de demostración.
-
-4. CÓMO EJECUTARLO CON LARAGON
-
-Carpeta solicitada: C:\laragon\www\SoporteTI
-Entorno verificado: PHP 8.3.36 y MySQL 8.0.30 de Laragon, Composer 2.4.1,
-Laravel Framework 13.44.1 y PHPUnit 12.5.45.
-Laravel 13 requiere PHP 8.3 o superior. No usar el PHP 8.2 de XAMPP.
-Referencia: https://laravel.com/framework/docs/13.x/deployment
-
-La base soporte_tecnico ya fue creada localmente y las migraciones y el seeder
-se ejecutaron. El archivo .env contiene la conexión local utilizada:
-  DB_CONNECTION=mysql
-  DB_HOST=127.0.0.1
-  DB_PORT=3306
-  DB_DATABASE=soporte_tecnico
-  DB_USERNAME=root
-  DB_PASSWORD=
-
-Para abrir la aplicación:
-1) En Laragon, inicia MySQL si está detenido y selecciona PHP 8.3.36.
-2) Abre la terminal de Laragon.
-3) Ejecuta: cd C:\laragon\www\SoporteTI
-4) Ejecuta: php artisan serve
-5) Abre la dirección que indique el comando, normalmente http://127.0.0.1:8000.
-6) Mantén la terminal abierta; Ctrl+C detiene el servidor de desarrollo.
-
-Si la terminal no reconoce php o Composer, utiliza la terminal de Laragon.
-No se necesita instalar Node ni compilar recursos: las vistas usan un CSS local.
-Para servir mediante un sitio de Apache de Laragon, su raíz debe apuntar a
-SoporteTI\public. Esa configuración de dominio no se ha realizado ni probado.
-
-Si se traslada el código a otra computadora con Laragon:
-1) Copia la carpeta a www y ejecuta composer install.
-2) Si no existe .env, copia .env.example como .env y ajusta la conexión MySQL.
-3) Crea la base soporte_tecnico con codificación utf8mb4.
-4) Ejecuta php artisan key:generate únicamente para esa instalación nueva.
-5) Ejecuta php artisan migrate --seed.
-6) Ejecuta php artisan serve.
-No necesitas repetir estos pasos de instalación en la copia ya preparada.
-
-5. CREDENCIALES PARA LA DEMOSTRACIÓN LOCAL
-
-Administrador: admin@soporte.test
-Usuario: usuario@soporte.test
-Contraseña de ambos: Practica2026!
-Se crean mediante DatabaseSeeder. Ejecutarlo de nuevo restablece esos accesos.
-Estas cuentas son para la práctica local.
-
-6. EXPLICACIÓN PASO A PASO PARA ESTUDIAR EL CÓDIGO
-
-Paso 1. Empieza en routes/web.php.
-Una ruta recibe la dirección solicitada y selecciona el método del controlador.
-Por ejemplo, POST /tickets llama a TicketController::store.
-
-Paso 2. Revisa las migraciones.
-Describen las tablas en PHP para que Laravel pueda crearlas de forma repetible.
-La columna user_id guarda a quién pertenece cada solicitud.
-
-Paso 3. Revisa User y SupportTicket.
-User::tickets relaciona un usuario con muchas solicitudes.
-SupportTicket::user obtiene al único propietario de una solicitud.
-Las constantes del modelo reúnen las opciones permitidas en los formularios.
-
-Paso 4. Sigue el registro y el ingreso en AuthController.
-validate comprueba los datos. User::create registra al usuario y el cast hashed
-protege la contraseña. Auth::attempt comprueba correo y contraseña al ingresar.
-
-Paso 5. Sigue una creación en TicketController.
-store valida y crea la solicitud mediante la relación del usuario autenticado.
-Así el servidor decide el propietario y no depende de un campo del navegador.
-index consulta únicamente la relación tickets del usuario actual.
-
-Paso 6. Sigue show, edit, update y destroy.
-Laravel encuentra la solicitud a partir de su ID. checkOwner comprueba que
-pertenezca al usuario. Si no coincide, responde 403, incluso con una URL manual.
-El mismo control también evita consultar el detalle de solicitudes ajenas.
-
-Paso 7. Revisa las vistas.
-El controlador entrega variables a Blade; Blade construye la página HTML.
-layouts/app contiene la navegación. tickets/_form se reutiliza para crear y
-editar. old conserva los datos cuando hay un error de validación.
-
-Paso 8. Revisa el panel administrador.
-El middleware admin bloquea usuarios normales. El controlador carga solicitudes
-con su usuario, filtra por estado y cuenta los tres estados a nivel general.
-El endpoint de actualización solo acepta status.
-
-Paso 9. Revisa las pruebas.
-Cada prueba realiza peticiones a Laravel y comprueba respuestas y cambios reales
-en una base de pruebas. No es suficiente ocultar enlaces: el servidor debe negar
-la operación que no corresponde al usuario.
-
-7. PRUEBAS Y LIMITACIONES
-
-Suite ejecutada en MySQL de Laragon: 14 pruebas, 114 aserciones, todas aprobadas.
-Incluye 12 pruebas del sistema y 2 pruebas predeterminadas de Laravel.
-Casos: páginas públicas, registro, rol protegido, contraseña cifrada mediante
-hash, credenciales incorrectas, ingreso y salida, bloqueo de visitantes, CRUD,
-intentos con IDs ajenos, prohibición del panel a usuarios, validaciones,
-filtro y contadores administrativos, cambio de estado, relaciones y escape HTML.
-También se comprobó la lista de 16 rutas y se compilaron las vistas Blade.
-
-Base separada de pruebas: soporte_tecnico_pruebas.
-phpunit.xml apunta a esa base y utiliza RefreshDatabase. No debe apuntar a una
-base con información que quieras conservar, porque las pruebas reconstruyen tablas.
-Para repetir: php vendor/phpunit/phpunit/phpunit
-También puedes ejecutar: php artisan test
-MySQL debe estar iniciado y la base soporte_tecnico_pruebas debe existir.
-
-Limitaciones: las comprobaciones fueron mediante peticiones de prueba internas
-de Laravel. No se realizó una demostración manual completa en navegador ni una
-prueba visual en distintos dispositivos. CSRF permanece habilitado en el sistema,
-pero Laravel lo omite por defecto en sus pruebas; ese flujo debe verificarse en
-el navegador. No se han probado Apache, dominios automáticos de Laragon ni MySQL
-con una cuenta o contraseña diferentes de la configuración local documentada.
-El sistema corresponde a la práctica y no se ha desplegado en Internet.
-
-8. RECORRIDO PARA DEMOSTRARLO AL DOCENTE
-
-1) Sin iniciar sesión, intenta abrir /tickets: debe enviarte al ingreso.
-2) Registra una cuenta y comprueba que entra como usuario normal.
-3) Crea una solicitud con los cinco campos y abre su detalle.
-4) Edita su título o prioridad y comprueba que el cambio persiste.
-5) Prueba un campo vacío o un correo ya registrado: deben mostrarse errores.
-6) Crea otra cuenta; intenta abrir, editar y eliminar una solicitud de la primera.
-   El servidor debe denegar el acceso.
-7) Con usuario normal, intenta abrir /admin/tickets: debe responder 403.
-8) Ingresa como administrador; consulta el solicitante y cambia el estado.
-9) Filtra por estado y compara las filas con los contadores generales.
-10) Vuelve al propietario y comprueba el estado; elimina su propia solicitud.
-11) Cierra sesión y verifica que las rutas privadas vuelven a estar bloqueadas.
-
-Antes de entregar, realiza este recorrido y explica con tus propias palabras
-cómo una petición pasa de la ruta al controlador, al modelo y a la vista.
+VERIFICACIÓN
+Se realizan comprobaciones básicas de sintaxis, vistas, rutas y backend. Las pruebas nativas se adaptan a transacciones sin vaciar tablas.
+Las pruebas finales de navegador, capturas, accesibilidad y corrección de regresiones se realizarán en la siguiente intervención, después del visto bueno visual.

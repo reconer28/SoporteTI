@@ -1,40 +1,80 @@
 <?php
+
 namespace App\Http\Controllers;
+
 use App\Models\User;
+use Closure;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Validation\ValidationException;
+
 class AuthController extends Controller
 {
-    public function registerForm() { return view('auth.register'); }
-    public function loginForm() { return view('auth.login'); }
-    public function register(Request $request)
+    public function mostrarRegistro()
     {
-        $data = $request->validate([
+        return view('auth.register');
+    }
+
+    public function mostrarIngreso()
+    {
+        return view('auth.login');
+    }
+
+    public function registrar(Request $peticion)
+    {
+        $datos = $peticion->validate([
             'name' => ['required', 'string', 'max:100'],
             'email' => ['required', 'email', 'max:255', 'unique:users'],
-            'password' => ['required', 'string', 'min:8', 'confirmed'],
+            'password' => [...$this->reglasContrasena(), 'min:8', 'confirmed'],
         ]);
-        // El rol lo asigna la base de datos; nunca se toma del formulario.
-        $user = User::create($data);
-        Auth::login($user);
-        $request->session()->regenerate();
+
+        // El registro nunca toma el rol enviado desde el navegador.
+        $usuario = User::create($datos);
+        Auth::login($usuario);
+        $peticion->session()->regenerate();
+
         return redirect()->route('tickets.index');
     }
-    public function login(Request $request)
+
+    public function ingresar(Request $peticion)
     {
-        $data = $request->validate(['email' => ['required', 'email'], 'password' => ['required', 'string']]);
-        if (!Auth::attempt($data)) {
-            throw ValidationException::withMessages(['email' => 'Las credenciales no son correctas.']);
+        $credenciales = $peticion->validate([
+            'email' => ['required', 'email', 'max:255'],
+            'password' => $this->reglasContrasena(),
+        ]);
+
+        if (! Auth::attempt($credenciales)) {
+            throw ValidationException::withMessages([
+                'email' => 'Las credenciales no son correctas.',
+            ]);
         }
-        $request->session()->regenerate();
-        return redirect()->intended(route($request->user()->role === 'admin' ? 'admin.tickets.index' : 'tickets.index'));
+
+        $peticion->session()->regenerate();
+        $destino = $peticion->user()->role === 'admin' ? 'admin.tickets.index' : 'tickets.index';
+
+        return redirect()->intended(route($destino));
     }
-    public function logout(Request $request)
+
+    public function salir(Request $peticion)
     {
         Auth::logout();
-        $request->session()->invalidate();
-        $request->session()->regenerateToken();
+        $peticion->session()->invalidate();
+        $peticion->session()->regenerateToken();
+
         return redirect()->route('login');
+    }
+
+    private function reglasContrasena(): array
+    {
+        return [
+            'required',
+            'string',
+            function (string $atributo, mixed $valor, Closure $fallar): void {
+                // Bcrypt admite 72 bytes, que no siempre equivalen a 72 letras.
+                if (is_string($valor) && (strlen($valor) > 72 || str_contains($valor, "\0"))) {
+                    $fallar('La contraseña debe ocupar como máximo 72 bytes y no contener caracteres nulos.');
+                }
+            },
+        ];
     }
 }
