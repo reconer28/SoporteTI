@@ -3,9 +3,17 @@
 use App\Http\Controllers\AdminTicketController;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\TicketController;
+use App\Http\Middleware\UsuarioMiddleware;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 
-Route::view('/', 'welcome')->name('home');
+Route::get('/', function (Request $peticion) {
+    if ($peticion->user()?->role === 'admin') {
+        return redirect()->route('admin.tickets.index');
+    }
+
+    return view('welcome');
+})->name('home');
 
 Route::middleware('guest')->group(function () {
     Route::get('/register', [AuthController::class, 'mostrarRegistro'])->name('register');
@@ -16,7 +24,8 @@ Route::middleware('guest')->group(function () {
 
 Route::middleware('auth')->group(function () {
     Route::post('/logout', [AuthController::class, 'salir'])->name('logout');
-    Route::resource('tickets', TicketController::class)->parameters(['tickets' => 'solicitud']);
+    Route::resource('tickets', TicketController::class)->parameters(['tickets' => 'solicitud'])
+        ->middleware(UsuarioMiddleware::class);
 });
 
 Route::middleware(['auth', 'admin'])->prefix('admin')->name('admin.')->group(function () {

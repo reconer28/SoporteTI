@@ -28,6 +28,18 @@ class SupportSystemTest extends TestCase
         }
     }
 
+    public function test_administrador_utiliza_exclusivamente_su_panel(): void
+    {
+        $administrador = User::factory()->create();
+        $administrador->role = 'admin';
+        $administrador->save();
+
+        $this->actingAs($administrador)->get('/')->assertRedirect('/admin/tickets');
+        $this->get('/tickets')->assertRedirect('/admin/tickets');
+        $this->postJson('/tickets', [])->assertForbidden();
+        $this->get('/admin/tickets')->assertOk()->assertDontSee('Mis solicitudes');
+    }
+
     public function test_registro_protege_contrasena_y_rol(): void
     {
         $correo = 'prueba-'.Str::uuid().'@example.test';

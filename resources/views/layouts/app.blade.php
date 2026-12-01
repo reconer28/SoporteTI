@@ -29,6 +29,7 @@
                 <div class="offcanvas-body d-flex flex-column">
                     <p class="rotulo-menu">PRINCIPAL</p>
                     <nav class="nav flex-column gap-2" aria-label="Navegación principal">
+                        @if (auth()->user()->role === 'user')
                         <a class="nav-link {{ request()->routeIs('home') ? 'active' : '' }}" href="{{ route('home') }}">
                             <i class="bi bi-grid" aria-hidden="true"></i>
                             Inicio
@@ -37,6 +38,7 @@
                             <i class="bi bi-ticket-detailed" aria-hidden="true"></i>
                             Mis solicitudes
                         </a>
+                        @endif
                         @if (auth()->user()->role === 'admin')
                             <a class="nav-link {{ request()->routeIs('admin.*') ? 'active' : '' }}" href="{{ route('admin.tickets.index') }}">
                                 <i class="bi bi-speedometer2" aria-hidden="true"></i>

@@ -36,3 +36,11 @@ Los resultados de cada comprobación se deben registrar con la versión evaluada
 
 Rutas en `routes/web.php`, controladores en `app/Http/Controllers`, modelos `User` y `SupportTicket`, vistas Blade en `resources/views` y recursos locales en `public`.
 Se mantienen MVC, Eloquent, migraciones y middleware, sin módulos adicionales.
+
+## Demostración
+El administrador accede exclusivamente a Administración. Los estudiantes y docentes utilizan Inicio y Mis solicitudes. Prueba la búsqueda, la paginación y los modales con la cuenta normal; desde otra sesión administrativa comprueba el refresco automático y los estados.
+
+Para una instalación nueva: instala las dependencias con Composer, copia .env.example a .env, configura MySQL, crea soporte_tecnico y genera la clave de aplicación. Ejecuta las migraciones únicamente sobre una instalación nueva; nunca reconstruyas las tablas existentes. Las cuentas iniciales requieren DEMO_PASSWORD local antes de la carga controlada.
+
+Las pruebas nativas usan transacciones y conservan los datos existentes. La herramienta temporal de Chrome se elimina después del cierre; sus evidencias se guardan fuera del repositorio.
+
